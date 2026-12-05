@@ -4,6 +4,13 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const imageNames = ['bird', 'cactus', 'dino'];
 
+const gameStatus = {
+    loading : 'loading',
+    init : 'init',
+    gaming : 'gaming',
+    gameover : 'gameover'
+}
+
 // グローバルな game オブジェクト
 const game = {
     counter: 0,
@@ -14,7 +21,7 @@ const game = {
     enemyCountdown: 0,
     image: {},
     score: 0,
-    state: 'loading',
+    state: gameStatus.loading,
     timer: null
 };
 game.bgm1.loop = true;
@@ -39,7 +46,7 @@ function init() {
     game.enemys     = [];
     game.enemyCountdown = 0;
     game.score      = 0;
-    game.state      = 'init';
+    game.state      = gameStatus.init;
     // 画面クリア
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // 恐竜の表示
@@ -56,7 +63,7 @@ function init() {
 }
 
 function start() {
-    game.state = 'gaming';
+    game.state = gameStatus.gaming;
     game.bgm1.play();
     game.timer = setInterval(ticker, 30);
 }
@@ -213,7 +220,7 @@ function hitCheck() {
             Math.abs(game.dino.x - enemy.x) < game.dino.width * 0.8 / 2 + enemy.width * 0.9 / 2 &&
             Math.abs(game.dino.y - enemy.y) < game.dino.height * 0.5 / 2 + enemy.height * 0.9 / 2
         ) {
-            game.state = 'gameover';
+            game.state = gameStatus.gameover;
             game.bgm1.pause();
             ctx.fillStyle = 'black';
             ctx.font = 'bold 100px serif';
@@ -224,14 +231,14 @@ function hitCheck() {
 }
 
 document.onkeydown = function(e) {
-    if(e.key === ' ' && game.state === 'init') {
+    if(e.key === ' ' && game.state === gameStatus.init) {
         start();
     }
     if(e.key === ' ' && game.dino.moveY === 0) {
         game.dino.moveY = -41;
         game.bgm2.play();
     }
-    if(e.key === 'Enter' && game.state === 'gameover') {
+    if(e.key === 'Enter' && game.state === gameStatus.gameover) {
         init();
     }
 };
