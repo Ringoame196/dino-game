@@ -15,8 +15,9 @@ const gameStatus = {
 const game = {
     counter: 0,
     backGrounds: [],
-    bgm1: new Audio('bgm/fieldSong.mp3'),
-    bgm2: new Audio('bgm/jump.mp3'),
+    bgm: new Audio('bgm/fieldSong.mp3'),
+    jump: new Audio('bgm/jump.mp3'),
+    levelup: new Audio('bgm/levelup.mp3'),
     enemys: [],
     enemyCountdown: 0,
     image: {},
@@ -24,7 +25,7 @@ const game = {
     state: gameStatus.loading,
     timer: null
 };
-game.bgm1.loop = true;
+game.bgm.loop = true;
 
 // 複数画像読み込み
 let imageLoadCounter = 0;
@@ -64,7 +65,7 @@ function init() {
 
 function start() {
     game.state = gameStatus.gaming;
-    game.bgm1.play();
+    game.bgm.play();
     game.timer = setInterval(ticker, 30);
 }
 
@@ -97,6 +98,10 @@ function ticker() {
     game.score += 1;
     game.counter = (game.counter + 1) % 1000000;
     game.enemyCountdown -= 1;
+
+    if (game.score % 500 === 0) {
+        game.levelup.play();
+    }
 }
 
 function createDino() {
@@ -221,7 +226,7 @@ function hitCheck() {
             Math.abs(game.dino.y - enemy.y) < game.dino.height * 0.5 / 2 + enemy.height * 0.9 / 2
         ) {
             game.state = gameStatus.gameover;
-            game.bgm1.pause();
+            game.bgm.pause();
             ctx.fillStyle = 'black';
             ctx.font = 'bold 100px serif';
             ctx.fillText(`Game Over!`, 150, 200);
@@ -236,7 +241,7 @@ document.onkeydown = function(e) {
     }
     if(e.key === ' ' && game.dino.moveY === 0) {
         game.dino.moveY = -41;
-        game.bgm2.play();
+        game.jump.play();
     }
     if(e.key === 'Enter' && game.state === gameStatus.gameover) {
         init();
