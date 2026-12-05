@@ -4,6 +4,9 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const imageNames = ['bird', 'cactus', 'dino'];
 
+const maxLife = 5;
+const levelupScore = 1000;
+
 const gameStatus = {
     loading : 'loading',
     init : 'init',
@@ -18,12 +21,15 @@ const game = {
     bgm: new Audio('bgm/fieldSong.mp3'),
     jump: new Audio('bgm/jump.mp3'),
     levelup: new Audio('bgm/levelup.mp3'),
+    damage: new Audio('bgm/damage.mp3'),
+    gameover: new Audio('bgm/gameover.mp3'),
     enemys: [],
     enemyCountdown: 0,
     image: {},
     score: 0,
     state: gameStatus.loading,
-    timer: null
+    timer: null,
+    life : 3
 };
 game.bgm.loop = true;
 
@@ -99,8 +105,9 @@ function ticker() {
     game.counter = (game.counter + 1) % 1000000;
     game.enemyCountdown -= 1;
 
-    if (game.score % 500 === 0) {
-        game.levelup.play();
+    // レベルアップ
+    if (game.score % levelupScore === 0) {
+        levelup();
     }
 }
 
@@ -225,13 +232,31 @@ function hitCheck() {
             Math.abs(game.dino.x - enemy.x) < game.dino.width * 0.8 / 2 + enemy.width * 0.9 / 2 &&
             Math.abs(game.dino.y - enemy.y) < game.dino.height * 0.5 / 2 + enemy.height * 0.9 / 2
         ) {
-            game.state = gameStatus.gameover;
-            game.bgm.pause();
-            ctx.fillStyle = 'black';
-            ctx.font = 'bold 100px serif';
-            ctx.fillText(`Game Over!`, 150, 200);
-            clearInterval(game.timer);
+            if (game.life === 1) {
+                game.state = gameStatus.gameover;
+                game.bgm.pause();
+                ctx.fillStyle = 'black';
+                ctx.font = 'bold 100px serif';
+                ctx.fillText(`Game Over!`, 150, 200);
+                clearInterval(game.timer);
+                game.gameover.play();
+            } else {
+                game.life -= 1;
+                game.enemys = [];
+                game.damage.play();
+            }
         }
+    }
+}
+
+function levelup() {
+    game.levelup.play();
+    addLife();
+}
+
+function addLife() {
+    if (game.life < maxLife) {
+        game.life ++;
     }
 }
 
