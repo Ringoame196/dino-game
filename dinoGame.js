@@ -2,7 +2,7 @@
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-const imageNames = ['bird', 'cactus', 'dino'];
+const imageNames = ['bird', 'cactus', 'dino','life'];
 
 const maxLife = 5;
 const levelupScore = 1000;
@@ -96,6 +96,7 @@ function ticker() {
     drawDino();// 恐竜の描画
     drawEnemys(); // 敵キャラクターの描画
     drawScore(); // スコアの描画
+    drawLife(); // ライフの描写
 
     // あたり判定
     hitCheck();
@@ -226,13 +227,32 @@ function drawScore() {
     ctx.fillText(`score: ${game.score}`, 0, 30);
 }
 
+function drawLife() {
+    if (game.life < 3) {
+        ctx.fillStyle = 'red';
+    } else {
+        ctx.fillStyle = 'black';
+    }
+    ctx.font = '24px serif';
+    ctx.fillText(game.life,50,63);
+
+    if (game.life == 1) {
+        if (game.counter % 2 === 0) {
+            ctx.drawImage(game.image['life'],0,30);
+        }
+    } else {
+        ctx.drawImage(game.image['life'],0,30);
+    }
+}
+
 function hitCheck() {
     for (const enemy of game.enemys) {
         if (
             Math.abs(game.dino.x - enemy.x) < game.dino.width * 0.8 / 2 + enemy.width * 0.9 / 2 &&
             Math.abs(game.dino.y - enemy.y) < game.dino.height * 0.5 / 2 + enemy.height * 0.9 / 2
         ) {
-            if (game.life === 1) {
+            game.life -= 1;
+            if (game.life  < 1) {
                 game.state = gameStatus.gameover;
                 game.bgm.pause();
                 ctx.fillStyle = 'black';
@@ -241,8 +261,7 @@ function hitCheck() {
                 clearInterval(game.timer);
                 game.gameover.play();
             } else {
-                game.life -= 1;
-                game.enemys = [];
+                game.enemys = game.enemys.filter(item => item !== enemy);
                 game.damage.play();
             }
         }
